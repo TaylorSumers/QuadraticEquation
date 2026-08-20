@@ -1,27 +1,24 @@
-#include <stdio.h>
+#include <stdbool.h>
 #include <math.h>
 #include <assert.h>
-#define EPS 0.000001 // Точность сравнения с 0
+#include <stdio.h>
 
-enum EquationTypes{ 
-    CONTRADICTION,  // a=0, b=0, c!=0 (противоречие)
-    IDENTITY,       // a=0, b=0, c=0  (тождество)
-    LINEAR,         // a=0, b!=0      (линейное)
-    QUADRATIC       // a!=0           (квадратное)
-};
+#include "../include/equation_solving.h"
+#include "../include/constants.h"
+
+
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Checks if given real number is equal to 0
 //!
 //! @param [in] x   number for checking
 //!
-//! @return true - if number is not equal to zero
+//! @return true - if number is equal to zero
 //!         false - otherwise
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-bool IsZero(double x){
+bool IsZero(double x) {
     return fabs(x) < EPS;
 }
-
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Determines a type of equation ax2 + bx + c = 0
@@ -62,10 +59,8 @@ EquationTypes GetEquationType(double a, double b, double c){
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 void SolveLinear(double b, double c, double* x1){
     assert(x1);
-    printf("linear");
     *x1 = -c / b;
 }
-
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Solves a quadratic equation ax2 + bx + c = 0 (with non-zero a-coefficient)
@@ -75,22 +70,28 @@ void SolveLinear(double b, double c, double* x1){
 //! @param [in] c   c-coefficient
 //! @param [out] x1 Pointer to the 1st root
 //! @param [out] x2 Pointer to the 2nd root
+//! 
+//! @return Number of roots
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-void SolveSquare(double a, double b, double c, double* x1, double* x2){
+int SolveSquare(double a, double b, double c, double* x1, double* x2){
     assert(x1);
     assert(x2);
 
-    printf("square");
     double d = b*b - 4*a*c;
     if (IsZero(d))
     {
         *x1 = *x2 = -b / (2*a);
+        return 1;
+    }
+    else if (d < 0) {
+        return 0;
     }
     else
     {
         double sqrt_d = sqrt(d);
         *x1 = (-b - sqrt_d) / (2*a);
         *x2 = (-b + sqrt_d) / (2*a);
+        return 2;
     }
 }
 
@@ -103,88 +104,25 @@ void SolveSquare(double a, double b, double c, double* x1, double* x2){
 //! @param [out] x1 Pointer to the 1st root
 //! @param [out] x2 Pointer to the 2nd root
 //!
-//! @return Type of equation
+//! @return Number of roots
+//!
+//! @note In case of infinite number of roots,
+//! returns SS_INF_ROOTS
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-EquationTypes SolveEquation(double a, double b, double c, double* x1, double* x2) {
+int SolveEquation(double a, double b, double c, double* x1, double* x2) {
     assert(x1);
     assert(x2);
 
     EquationTypes equationType = GetEquationType(a, b, c);
     switch (equationType) {
         case LINEAR:
-            SolveLinear(c, b, x1);
-            break;
+            SolveLinear(b, c, x1);  
+            return 1;
         case QUADRATIC:
-            SolveSquare(a, b, c, x1, x2);
-            break;
+            return SolveSquare(a, b, c, x1, x2);
+        case CONTRADICTION:
+            return 0;
+        case IDENTITY:
+            return SS_INF_ROOTS;
     }
-    return equationType;
-}
-
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-//! Reads the coefficients of equation from console
-//!
-//! @param [in] a   Pointer to the a‐coefficient
-//! @param [in] b   Pointer to the b-coefficient
-//! @param [in] c   Pointer to the c-coefficient
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-void Input(double* a, double* b, double* c){
-    assert(a);
-    assert(b);
-    assert(c);
-
-    printf("Enter a, b, c: ");
-    scanf("%lg %lg %lg", a, b, c);
-}
-
-
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-//! Checks the coefficients
-//!
-//! @param [in] a   a‐coefficient
-//! @param [in] b   b-coefficient
-//! @param [in] c   c-coefficient
-//!
-//! @return true - if all the coefficients is finite numbers
-//!         false - otherwise
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-bool CheckInput(double a, double b, double c){
-    return isfinite(a) && isfinite(b) && isfinite(c);
-}
-
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-//! Prints the result
-//!
-//! @param [in] equationType   type of equation
-//! @param [in] x1             1st root
-//! @param [in] x2             2nd root
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-void Output(EquationTypes equationType, double x1, double x2){
-    switch (equationType)
-    {
-        case CONTRADICTION: printf ("No roots\n");
-                break;
-        case LINEAR: printf ("x = %lg\n", x1);
-                break;
-        case QUADRATIC: printf ("x1 = %lg, x2 = %lg\n", x1, x2);
-                break;
-        case IDENTITY: printf ("Any number\n");
-                break;
-        default: printf ("main(): ERROR: equationType = %d\n", equationType);
-                break;
-    }
-}
-
-int main(){
-    printf("# Square equation solver\n",
-           "(c) SUT, 2026 \n\n");
-    
-    double a = 0, b = 0, c = 0, x1 = 0, x2 = 0;
-    Input(&a, &b, &c);
-    if (!CheckInput(a, b, c)){
-        printf("Введены некорректные значения коэффициентов");
-    };
-
-    EquationTypes equationType = SolveEquation(a, b, c, &x1, &x2);
-    Output(equationType, x1, x2);
 }
