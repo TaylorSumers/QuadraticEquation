@@ -10,7 +10,6 @@ enum EquationTypes{
     QUADRATIC       // a!=0           (квадратное)
 };
 
-
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Checks if given real number is equal to 0
 //!
