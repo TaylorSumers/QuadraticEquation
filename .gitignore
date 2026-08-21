@@ -6,3 +6,5 @@ quadratic_equation.exe
 .vscode/c_cpp_properties.json
 Doxyfile
 .vscode
+test_equation_solving.exe
+
