@@ -74,9 +74,6 @@ static void FillRandomTests(){
     }
 
     TestCase test;
-
-
-
     for (int i = 0; i < NTESTSRANDOM; i++){
         snprintf(
             test.name,
