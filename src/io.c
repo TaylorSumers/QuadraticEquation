@@ -49,7 +49,7 @@ void Output(int nRoots, double x1, double x2){
                 break;
         case SS_INF_ROOTS: printf ("Any number\n");
                 break;
-        default: printf ("main(): ERROR: nRoots = %d\n", nRoots);
+        default: printf ("Output(): ERROR: nRoots = %d\n", nRoots);
                 break;
     }
 }

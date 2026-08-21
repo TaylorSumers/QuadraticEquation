@@ -1,9 +1,10 @@
 #include <stdio.h>
 #include <math.h>
 #include <assert.h>
+#include <stdlib.h>
+
 #include "../include/equation_solving.h"
 #include "../include/io.h"
-
 
 int main(){
     printf("# Square equation solver\n");
@@ -13,7 +14,7 @@ int main(){
     int inputCount = Input(&a, &b, &c);
     if (!CheckInput(inputCount, a, b, c)){
         printf("Incorrect coefficient values were entered.");
-        return 1;
+        return EXIT_FAILURE;
     };
 
     int nRoots = SolveEquation(a, b, c, &x1, &x2);

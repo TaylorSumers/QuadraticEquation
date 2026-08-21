@@ -1,8 +1,8 @@
-QuadraticEquation.exe
-QuadraticEquation.ilk
-QuadraticEquation.pdb
+
 vc140.pdb
 .vscode/launch.json
 .vscode/tasks.json
 quadratic_equation.exe
 .vscode/c_cpp_properties.json
+Doxyfile
+.vscode

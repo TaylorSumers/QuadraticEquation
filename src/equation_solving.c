@@ -5,20 +5,14 @@
 
 #include "../include/equation_solving.h"
 #include "../include/constants.h"
+#include "../include/cmp.h"
 
-
-
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-//! Checks if given real number is equal to 0
-//!
-//! @param [in] x   number for checking
-//!
-//! @return true - if number is equal to zero
-//!         false - otherwise
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-bool IsZero(double x) {
-    return fabs(x) < EPS;
-}
+typedef enum EquationTypes{ 
+    CONTRADICTION,  // a=0, b=0, c!=0 (противоречие)
+    IDENTITY,       // a=0, b=0, c=0  (тождество)
+    LINEAR,         // a=0, b!=0      (линейное)
+    QUADRATIC       // a!=0           (квадратное)
+} EquationTypes;
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Determines a type of equation ax2 + bx + c = 0
@@ -83,7 +77,7 @@ int SolveSquare(double a, double b, double c, double* x1, double* x2){
         *x1 = *x2 = -b / (2*a);
         return 1;
     }
-    else if (d < 0) {
+    else if (LessThan(d, 0)) {
         return 0;
     }
     else
