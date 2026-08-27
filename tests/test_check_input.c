@@ -4,16 +4,16 @@
 #include <stdlib.h>
 #include <float.h>
 
-#include "../include/io.h"
+#include "io.h"
 
 #define RED     "\x1b[31m"
 #define GREEN   "\x1b[32m"
 #define RESET   "\x1b[0m"
 
-#define NTESTSRANDOM 100
-#define TEST_NAME_SIZE 32
+#define TEST_NAME_SIZE 32 // Максимальный размер имени теста
+#define FAILED_TEST_OUTPUT_FSTR "a = %lg b = %lg c = %lg\nEXPECTED: %s\nACTUAL:   %s\n"
 
-typedef struct {
+typedef struct TestCase {
     char name[TEST_NAME_SIZE];
 
     int inputCount;
@@ -65,41 +65,52 @@ const TestCase tests[] = {
          3, 1.0, 2.0, -INFINITY, false}
 };
 
-static int GetTestsCount(){
+static const char* BoolToString(bool val){
+    return val ? "TRUE" : "FALSE"; 
+}
+
+static int GetTestsCount(void){
     return sizeof(tests) / sizeof(tests[0]);
 }
 
-static bool RunTest(TestCase test){
-    bool actual = CheckInput(
+static bool RunTest(TestCase test, bool* actual){
+    *actual = CheckInput(
         test.inputCount,
         test.a,
         test.b,
         test.c
     );
 
-    return actual == test.expected;
-
+    return *actual == test.expected;
 }
 
-static void PrintTestResult(bool passed, const char* name){
-    printf("[%s] %s\n", passed ? GREEN "PASS" RESET : RED "FAIL" RESET, name);
+static void PrintFailedTest(TestCase test, bool actual){
+    printf(FAILED_TEST_OUTPUT_FSTR, 
+        test.a, test.b, test.c, BoolToString(test.expected), BoolToString(actual)
+    );
 }
 
-int main(){
+static void PrintTestResult(bool passed, TestCase test, bool actual){
+    printf("[%s] %s\n", passed ? GREEN "PASS" RESET : RED "FAIL" RESET, test.name);
+    if(!passed){
+        PrintFailedTest(test, actual);
+    }
+}
+
+int main(void){
     int failed = 0;
     bool passed = false;
     int nTests = GetTestsCount();
+    bool actual = false;
 
     for (int i = 0; i < nTests; i++) {
-        passed = RunTest(tests[i]); 
+        passed = RunTest(tests[i], &actual); 
         if (!passed) {
             ++failed;
         }
-        PrintTestResult(passed, tests[i].name);
+        PrintTestResult(passed, tests[i], actual);
     }
 
     printf("%d tests, %d failed\n", nTests, failed);
-    return failed == 0
-        ? EXIT_SUCCESS
-        : EXIT_FAILURE;
+    return failed == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

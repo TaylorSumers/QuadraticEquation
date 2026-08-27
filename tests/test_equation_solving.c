@@ -3,17 +3,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "../include/equation_solving.h"
-#include "../include/constants.h"
+#include "equation_solving.h"
 
 #define RED     "\x1b[31m"
 #define GREEN   "\x1b[32m"
 #define RESET   "\x1b[0m"
 
-#define NTESTSRANDOM 100
-#define TEST_NAME_SIZE 32
+#define NTESTSRANDOM 100    // Количество случайно сгенерированных тестов
+#define TEST_NAME_SIZE 32   // Максимальный размер имени теста
 
-typedef struct {
+#define TESTS_FILE_PATH "tests/random_test_cases.csv"
+#define FAILED_TEST_OUTPUT_FSTR "a = %lg b = %lg c = %lg\nEXPECTED:\tnRoots = %d\tx1 = %lg\tx2 = %lg\nACTUAL:  \tnRoots = %d\tx1 = %lg\tx2 = %lg\n"
+
+typedef struct TestCase {
     char name[TEST_NAME_SIZE];
     double a;
     double b;
@@ -24,18 +26,25 @@ typedef struct {
     double expectedX2;
 } TestCase;
 
+typedef struct TestResult{
+    bool passed;
+    int nRoots;
+    double X1;
+    double X2;
+} TestResult;
+
 const TestCase testsBoundary[] = {
-    {"two roots",     1, -3, 2,     2,              1,  2   },
-    {"double root",   1,  2, 1,     1,              -1, 0   },
-    {"no roots",      1,  2, 3,     0,              0,  0   },
-    {"linear",        0,  2, 4,     1,              -2, 0   },
-    {"contradiction", 0,  0, 5,     0,              0,  0   },
-    {"identity",      0,  0, 0,     SS_INF_ROOTS,   0,  0   },
-    {"zero root",     1,  0, 0,     1,              0,  0   },
-    {"symmetric rts", 1,  0, -4,    2,              -2, 2   },
-    {"negative a",    -1, 3, -2,    2,              1,  2   },
-    {"linear zero",   0, -5,  0,    1,              0,  0   },
-    {"negative contr",0,  0, -7,    0,              0,  0   },
+    {"two roots",               1, -3, 2,     2,              1,  2   },
+    {"double root",             1,  2, 1,     1,              -1, 0   },
+    {"no roots",                1,  2, 3,     0,              0,  0   },
+    {"linear",                  0,  2, 4,     1,              -2, 0   },
+    {"contradiction",           0,  0, 5,     0,              0,  0   },
+    {"identity",                0,  0, 0,     INF_ROOTS,      0,  0   },
+    {"zero root",               1,  0, 0,     1,              0,  0   },
+    {"symmetric roots",         1,  0, -4,    2,              -2, 2   },
+    {"negative a",              -1, 3, -2,    2,              1,  2   },
+    {"linear zero",             0, -5,  0,    1,              0,  0   },
+    {"negative contradiction",  0,  0, -7,    0,              0,  0   },
     {"small positive D",
         1, 0, -5e-7,
         2, -0.0007071067811865475, 0.0007071067811865475},
@@ -65,12 +74,12 @@ const TestCase testsBoundary[] = {
 
 TestCase testsRandom[NTESTSRANDOM];
 
-static void FillRandomTests(){
-    FILE* file = fopen("tests/random_test_cases.csv", "r");
+static bool FillRandomTests(void) {
+    FILE* file = fopen(TESTS_FILE_PATH, "r");
 
     if (file == NULL) {
         printf(RED "Cannot open test file" RESET);
-        return;
+        return false;
     }
 
     TestCase test;
@@ -94,77 +103,86 @@ static void FillRandomTests(){
         );
         testsRandom[i] = test;
     }
+    return true;
 }
 
-static bool NearlyEqual(double actual, double expected)
-{
-    const double tolerance = 1e-6;
-    return fabs(actual - expected) <= tolerance;
+static bool NearlyEqual(double actual, double expected) {
+    const double eps = 1e-6;
+    return fabs(actual - expected) <= eps;
 }
 
-static int GetTestsCount(){
+static int GetBoundaryTestsAmount(void) {
     return sizeof(testsBoundary) / sizeof(testsBoundary[0]);
 }
 
-static bool RunTest(TestCase test){
-    double x1 = NAN;
-    double x2 = NAN;
+static TestResult RunTest(TestCase test){
+    TestResult result ={
+        .X1 = NAN,
+        .X2 = NAN
+    };
 
-    int nRoots = SolveEquation(
-        test.a,
-        test.b,
-        test.c,
-        &x1,
-        &x2
-    );
+    result.nRoots = SolveEquation(test.a, test.b, test.c, &result.X1, &result.X2);
+    result.passed = result.nRoots == test.expectedNRoots; 
 
-    bool passed = nRoots == test.expectedNRoots;
 
-    if (passed && nRoots == 1) {
-        passed = NearlyEqual(x1, test.expectedX1);
+    if (result.passed && result.nRoots == 1) {
+        result.passed = NearlyEqual(result.X1, test.expectedX1);
     }
 
-    if (passed && nRoots == 2) {
+    if (result.passed && result.nRoots == 2) {
         bool direct =
-            NearlyEqual(x1, test.expectedX1) &&
-            NearlyEqual(x2, test.expectedX2);
+            NearlyEqual(result.X1, test.expectedX1) &&
+            NearlyEqual(result.X2, test.expectedX2);
 
         bool reversed =
-            NearlyEqual(x1, test.expectedX2) &&
-            NearlyEqual(x2, test.expectedX1);
+            NearlyEqual(result.X1, test.expectedX2) &&
+            NearlyEqual(result.X2, test.expectedX1);
 
-        passed = direct || reversed;
+        result.passed = direct || reversed;
     }
-    return passed;
+    return result;
 }
 
-static void PrintTestResult(bool passed, const char* name){
-    printf("[%s] %s\n", passed ? GREEN "PASS" RESET : RED "FAIL" RESET, name);
+static void PrintFailedTest(TestCase test, TestResult result){
+    printf(FAILED_TEST_OUTPUT_FSTR, 
+        test.a, test.b, test.c, test.expectedNRoots, test.expectedX1, test.expectedX2,
+        result.nRoots, result.X1, result.X2
+    );
 }
 
-int main()
+static void PrintTestResult(TestCase test, TestResult result){
+    printf("[%s] %s\n", result.passed ? GREEN "PASS" RESET : RED "FAIL" RESET, test.name);
+    if(!result.passed){
+        PrintFailedTest(test, result);
+    }
+}
+
+int main(void)
 {
-    FillRandomTests();
+    bool randomTestsFilled = FillRandomTests();
     int failed = 0;
-    int nTests = GetTestsCount();
-    bool passed = false;
+    int nBoudaryTests = GetBoundaryTestsAmount();
+    TestResult result;
 
-    for (int i = 0; i < nTests; i++) {
-        passed = RunTest(testsBoundary[i]); 
-        if (!passed) {
+    for (int i = 0; i < nBoudaryTests; i++) {
+        result = RunTest(testsBoundary[i]); 
+        if (!result.passed) {
             ++failed;
         }
-        PrintTestResult(passed, testsBoundary[i].name);
+        PrintTestResult(testsBoundary[i], result);
     }
 
-    for (int i = 0; i < NTESTSRANDOM; i++){
-        passed = RunTest(testsRandom[i]);
-        if (!passed) {
-            ++failed;
+    if (randomTestsFilled){
+        for (int i = 0; i < NTESTSRANDOM; i++){
+            result = RunTest(testsRandom[i]);
+            if (!result.passed) {
+                ++failed;
+            }
+            PrintTestResult(testsRandom[i], result);
         }
-        PrintTestResult(passed, testsRandom[i].name);
     }
 
-    printf("%d tests, %d failed\n", nTests + NTESTSRANDOM, failed);
+
+    printf("%d tests, %d failed\n", nBoudaryTests + (randomTestsFilled ? NTESTSRANDOM : 0), failed);
     return failed == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }

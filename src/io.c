@@ -1,5 +1,6 @@
-#include "../include/io.h"
-#include "../include/constants.h"
+#include "io.h"
+
+#define MAX_INPUT_SIZE 64
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Reads the coefficients of equation from console
@@ -13,18 +14,34 @@ int Input(double* a, double* b, double* c){
     assert(b);
     assert(c);
 
+    char line[MAX_INPUT_SIZE];
+    char extra = '\0';
+
     printf("Enter a, b, c: ");
-    return scanf("%lg %lg %lg", a, b, c);
+
+    if (fgets(line, MAX_INPUT_SIZE, stdin) == NULL) {
+        return EOF;
+    }
+
+    return sscanf(
+        line,
+        "%lg %lg %lg %c",
+        a,
+        b,
+        c,
+        &extra
+    );
 }
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Checks the coefficients
 //!
-//! @param [in] a   a‐coefficient
-//! @param [in] b   b-coefficient
-//! @param [in] c   c-coefficient
+//! @param [in] a           a‐coefficient
+//! @param [in] b           b-coefficient
+//! @param [in] c           c-coefficient
+//! @param [in] inputCount  Amount of correctly written values (result of Input function) 
 //!
-//! @return true - if all the coefficients is finite numbers
+//! @return true - if all the coefficients is correct finite numbers
 //!         false - otherwise
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 bool CheckInput(int inputCount, double a, double b, double c){
@@ -34,20 +51,20 @@ bool CheckInput(int inputCount, double a, double b, double c){
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Prints the result
 //!
-//! @param [in] equationType   type of equation
-//! @param [in] x1             1st root
-//! @param [in] x2             2nd root
+//! @param [in] nRoots   amount of roots
+//! @param [in] x1       1st root
+//! @param [in] x2       2nd root
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-void Output(int nRoots, double x1, double x2){
+void Output(RootAmount nRoots, double x1, double x2){
     switch (nRoots)
     {
-        case 0: printf ("No roots\n");
+        case NO_ROOTS: printf ("No roots\n");
                 break;
-        case 1: printf ("x = %lg\n", x1);
+        case ONE_ROOT: printf ("x = %lg\n", x1);
                 break;
-        case 2: printf ("x1 = %lg, x2 = %lg\n", x1, x2);
+        case TWO_ROOTS: printf ("x1 = %lg, x2 = %lg\n", x1, x2);
                 break;
-        case SS_INF_ROOTS: printf ("Any number\n");
+        case INF_ROOTS: printf ("Any number\n");
                 break;
         default: printf ("Output(): ERROR: nRoots = %d\n", nRoots);
                 break;

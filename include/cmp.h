@@ -2,22 +2,51 @@
 #define CMP_H
 
 #include <math.h>
-#define EPS 1e-6
+#include <stdbool.h>
 
-static inline bool EqualTo(double n1, double n2) {
-    return fabs(n1 - n2) <= EPS;
-}
+#define EPS 1e-6 // Calculations precision
 
-static inline bool IsZero(double x) {
-    return EqualTo(x, 0);
-}
+//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
+//! Checks if two double values are equal with defined precision
+//!
+//! @param [in] n1   1st value
+//! @param [in] n2   2nd value
+//!
+//! @return true - if values are equal
+//!         fakse - otherwise
+//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
+bool EqualTo(double n1, double n2);
 
-static inline bool GreaterThan(double n1, double n2){
-    return n1 - n2 > EPS;
-}
+//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
+//! Checks if double value is equal to zero with defined precision
+//!
+//! @param [in] x   value to check
+//!
+//! @return true - if x is equal to zero
+//!         fakse - otherwise
+//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
+bool IsZero(double x);
 
-static inline bool LessThan(double n1, double n2){
-    return n1 - n2 < -EPS;
-}
+//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
+//! Checks if first double value is greater than second with defined precision
+//!
+//! @param [in] n1   1st value
+//! @param [in] n2   2nd value
+//!
+//! @return true - if n1 > n2
+//!         fakse - otherwise
+//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
+bool GreaterThan(double n1, double n2);
+
+//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
+//! Checks if first double value is less than second with defined precision
+//!
+//! @param [in] n1   1st value
+//! @param [in] n2   2nd value
+//!
+//! @return true - if n1 < n2
+//!         fakse - otherwise
+//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
+bool LessThan(double n1, double n2);
 
 #endif

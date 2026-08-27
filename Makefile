@@ -1,5 +1,5 @@
 CC := gcc
-CFLAGS := -std=c11 -Wall -Wextra -Wpedantic
+CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -Iinclude
 LDLIBS := -lm
 
 APP := quadratic_equation.exe
@@ -10,13 +10,13 @@ TEST_APPS := $(SOLVER_TEST) $(INPUT_TEST)
 
 APP_SOURCES := \
 	src/main.c \
+	src/cmp.c \
 	src/io.c \
 	src/equation_solving.c
 
 HEADERS := \
 	include/equation_solving.h \
 	include/io.h \
-	include/constants.h \
 	include/cmp.h
 
 .PHONY: all run test docs clean
@@ -26,10 +26,11 @@ all: $(APP)
 $(APP): $(APP_SOURCES) $(HEADERS)
 	$(CC) $(CFLAGS) $(APP_SOURCES) -o $@ $(LDLIBS)
 
-$(SOLVER_TEST): tests/test_equation_solving.c src/equation_solving.c $(HEADERS)
+$(SOLVER_TEST): tests/test_equation_solving.c src/equation_solving.c src/cmp.c $(HEADERS)
 	$(CC) $(CFLAGS) \
 		tests/test_equation_solving.c \
 		src/equation_solving.c \
+		src/cmp.c \
 		-o $@ $(LDLIBS)
 
 $(INPUT_TEST): tests/test_check_input.c src/io.c $(HEADERS)

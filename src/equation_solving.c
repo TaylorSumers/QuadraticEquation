@@ -3,16 +3,16 @@
 #include <assert.h>
 #include <stdio.h>
 
-#include "../include/equation_solving.h"
-#include "../include/constants.h"
-#include "../include/cmp.h"
+#include "equation_solving.h"
+#include "cmp.h"
 
 typedef enum EquationTypes{ 
     CONTRADICTION,  // a=0, b=0, c!=0 (противоречие)
     IDENTITY,       // a=0, b=0, c=0  (тождество)
     LINEAR,         // a=0, b!=0      (линейное)
-    QUADRATIC       // a!=0           (квадратное)
+    QUADRATIC,      // a!=0           (квадратное)
 } EquationTypes;
+
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Determines a type of equation ax2 + bx + c = 0
@@ -21,12 +21,9 @@ typedef enum EquationTypes{
 //! @param [in] b   b-coefficient
 //! @param [in] c   c-coefficient
 //!
-//! @return Type of equation
-//! @note Possible equation types: CONTRADICTION 
-//! (a=0, b=0, c!=0), IDENTITY (a=0, b=0, c=0),
-//! LINEAR (a=0, b!=0), QUADRATIC (a!=0)
+//! @return Type of equation (value of enum EquationTypes)
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-EquationTypes GetEquationType(double a, double b, double c){
+static EquationTypes GetEquationType(double a, double b, double c){
     if (IsZero(a))
     {
         if (IsZero(b))
@@ -47,11 +44,11 @@ EquationTypes GetEquationType(double a, double b, double c){
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Solves a linear equation bx + c = 0
 //!
-//! @param [in] b   b-coefficient
-//! @param [in] c   c-coefficient
-//! @param [out] x1 Pointer to the 1st root
+//! @param [in]  b   b-coefficient
+//! @param [in]  c   c-coefficient
+//! @param [out] x1  Pointer to the 1st root
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-void SolveLinear(double b, double c, double* x1){
+static void SolveLinear(double b, double c, double* x1){
     assert(x1);
     *x1 = -c / b;
 }
@@ -65,9 +62,9 @@ void SolveLinear(double b, double c, double* x1){
 //! @param [out] x1 Pointer to the 1st root
 //! @param [out] x2 Pointer to the 2nd root
 //! 
-//! @return Number of roots
+//! @return Amount of roots (value of enum RootAmount)
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-int SolveSquare(double a, double b, double c, double* x1, double* x2){
+static RootAmount SolveSquare(double a, double b, double c, double* x1, double* x2){
     assert(x1);
     assert(x2);
 
@@ -75,35 +72,21 @@ int SolveSquare(double a, double b, double c, double* x1, double* x2){
     if (IsZero(d))
     {
         *x1 = *x2 = -b / (2*a);
-        return 1;
+        return ONE_ROOT;
     }
     else if (LessThan(d, 0)) {
-        return 0;
+        return NO_ROOTS;
     }
     else
     {
         double sqrt_d = sqrt(d);
         *x1 = (-b - sqrt_d) / (2*a);
         *x2 = (-b + sqrt_d) / (2*a);
-        return 2;
+        return TWO_ROOTS;
     }
 }
 
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-//! Solves an equation ax2 + bx + c = 0
-//!
-//! @param [in] a   a‐coefficient
-//! @param [in] b   b-coefficient
-//! @param [in] c   c-coefficient
-//! @param [out] x1 Pointer to the 1st root
-//! @param [out] x2 Pointer to the 2nd root
-//!
-//! @return Number of roots
-//!
-//! @note In case of infinite number of roots,
-//! returns SS_INF_ROOTS
-//‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
-int SolveEquation(double a, double b, double c, double* x1, double* x2) {
+RootAmount SolveEquation(double a, double b, double c, double* x1, double* x2) {
     assert(x1);
     assert(x2);
 
@@ -111,12 +94,16 @@ int SolveEquation(double a, double b, double c, double* x1, double* x2) {
     switch (equationType) {
         case LINEAR:
             SolveLinear(b, c, x1);  
-            return 1;
+            return ONE_ROOT;
         case QUADRATIC:
             return SolveSquare(a, b, c, x1, x2);
         case CONTRADICTION:
-            return 0;
+            return NO_ROOTS;
         case IDENTITY:
-            return SS_INF_ROOTS;
+            return INF_ROOTS;
+        default:
+            return ERROR;
     }
+
+    return ERROR;
 }
