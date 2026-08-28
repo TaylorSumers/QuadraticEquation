@@ -38,7 +38,7 @@ After building, the file `quadratic_equation.exe` will be created.
 mingw32-make run
 ```
 
-Либо непосредственно:
+Or directly:
 
 ```powershell
 .\quadratic_equation.exe
