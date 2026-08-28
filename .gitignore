@@ -1,9 +1,6 @@
 
 vc140.pdb
-.vscode/launch.json
-.vscode/tasks.json
-.vscode/c_cpp_properties.json
-.vscode
-quadratic_equation.exe
-test_check_input.exe
-test_equation_solving.exe
+.vscode/
+*.exe
+*.ilk
+docs/
