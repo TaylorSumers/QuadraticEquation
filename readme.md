@@ -6,7 +6,7 @@ A C-language tutorial project for solving equations of the form::
 ax^2 + bx + c = 0
 \]
 
-## Требования
+## Requirements
 
 To build, you need:
 
@@ -16,7 +16,7 @@ To build, you need:
 
 On Windows, you can use MinGW-w64 and `mingw32-make`.
 
-## Сборка
+## Build
 
 ### Windows
 
@@ -32,7 +32,7 @@ make
 
 After building, the file `quadratic_equation.exe` will be created.
 
-## Запуск
+## Run programm
 
 ```powershell
 mingw32-make run
@@ -58,7 +58,7 @@ x1 = 1, x2 = 2
 
 The input must contain exactly three finite numbers. Additional values ​​and extraneous characters are considered errors.
 
-## Запуск тестов
+## Run tests
 
 ```powershell
 mingw32-make test
@@ -72,7 +72,7 @@ The project includes:
 
 The testing process returns a non-zero exit code if at least one test fails.
 
-## Генерация документации
+## Generate docs
 
 ```powershell
 mingw32-make docs
@@ -90,7 +90,7 @@ Main page of documentation:
 docs/html/index.html
 ```
 
-## Очистка результатов сборки
+## Clean build results
 
 ```powershell
 mingw32-make clean
@@ -98,7 +98,7 @@ mingw32-make clean
 
 The command removes the main program and test executables.
 
-## Сравнение вещественных чисел
+## Real numbers comparation
 
 To compare values ​​of type `double`, the permissible absolute error is used:
 
