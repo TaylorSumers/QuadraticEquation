@@ -6,7 +6,7 @@ typedef enum RootAmount{
     ONE_ROOT,
     TWO_ROOTS,
     INF_ROOTS,
-    ERROR, // Ошибка вычисления количества корней
+    SOLVE_ERROR, // Ошибка вычисления количества корней
 } RootAmount;
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐

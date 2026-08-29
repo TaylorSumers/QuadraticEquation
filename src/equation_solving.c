@@ -1,7 +1,5 @@
-#include <stdbool.h>
 #include <math.h>
 #include <assert.h>
-#include <stdio.h>
 
 #include "equation_solving.h"
 #include "cmp.h"
@@ -13,6 +11,10 @@ typedef enum EquationTypes{
     QUADRATIC,      // a!=0           (квадратное)
 } EquationTypes;
 
+
+static double NormalizeZero(double value){
+    return value == 0.0 ? 0.0 : value;
+}
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 //! Determines a type of equation ax2 + bx + c = 0
@@ -50,7 +52,7 @@ static EquationTypes GetEquationType(double a, double b, double c){
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
 static void SolveLinear(double b, double c, double* x1){
     assert(x1);
-    *x1 = -c / b;
+    *x1 = NormalizeZero(-c / b);
 }
 
 //‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐‐
@@ -71,7 +73,7 @@ static RootAmount SolveSquare(double a, double b, double c, double* x1, double* 
     double d = b*b - 4*a*c;
     if (IsZero(d))
     {
-        *x1 = *x2 = -b / (2*a);
+        *x1 = *x2 = NormalizeZero(-b / (2*a));
         return ONE_ROOT;
     }
     else if (LessThan(d, 0)) {
@@ -80,8 +82,8 @@ static RootAmount SolveSquare(double a, double b, double c, double* x1, double* 
     else
     {
         double sqrt_d = sqrt(d);
-        *x1 = (-b - sqrt_d) / (2*a);
-        *x2 = (-b + sqrt_d) / (2*a);
+        *x1 = NormalizeZero((-b - sqrt_d) / (2*a));
+        *x2 = NormalizeZero((-b + sqrt_d) / (2*a));
         return TWO_ROOTS;
     }
 }
@@ -93,7 +95,7 @@ RootAmount SolveEquation(double a, double b, double c, double* x1, double* x2) {
     EquationTypes equationType = GetEquationType(a, b, c);
     switch (equationType) {
         case LINEAR:
-            SolveLinear(b, c, x1);  
+            SolveLinear(b, c, x1);
             return ONE_ROOT;
         case QUADRATIC:
             return SolveSquare(a, b, c, x1, x2);
@@ -102,8 +104,8 @@ RootAmount SolveEquation(double a, double b, double c, double* x1, double* x2) {
         case IDENTITY:
             return INF_ROOTS;
         default:
-            return ERROR;
+            return SOLVE_ERROR;
     }
 
-    return ERROR;
+    return SOLVE_ERROR;
 }
